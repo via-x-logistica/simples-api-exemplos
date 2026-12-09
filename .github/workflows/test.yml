@@ -20,7 +20,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+
+      - name: Instalar o Express
+        run: npm ci --prefix express
 
       - name: Rodar os exemplos contra um servidor local
-        run: node --test tests/fipe.test.mjs
+        run: node --test tests/fipe.test.mjs tests/placa.test.mjs

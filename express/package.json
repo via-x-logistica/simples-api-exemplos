@@ -1,0 +1,11 @@
+{
+  "name": "simples-api-exemplo-express",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
