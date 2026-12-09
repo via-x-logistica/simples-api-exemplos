@@ -1,6 +1,46 @@
 # Exemplos da Simples API
 
-Código pronto para usar a [Simples API](https://simplesapi.com.br), em Python e Node.js.
+Código pronto para consultar veículos pela placa com a [Simples API](https://simplesapi.com.br): você manda a placa e recebe marca, modelo, versão, ano, cor, combustível, município e UF, mais o preço FIPE e a bateria indicada. Cada pasta é um exemplo que roda sozinho.
+
+## Consulta de placa por linguagem
+
+| Onde você programa | Arquivo | Como chamar |
+|---|---|---|
+| [Next.js](nextjs/README.md) (App Router) | [`nextjs/app/api/placa/[placa]/route.ts`](nextjs/app/api/placa/%5Bplaca%5D/route.ts) | `GET /api/placa/ABC1D23` |
+| [Supabase](supabase/README.md) (Edge Function; Lovable, Bolt) | [`supabase/functions/consulta-placa/index.ts`](supabase/functions/consulta-placa/index.ts) | `supabase.functions.invoke('consulta-placa', { body: { placa } })` |
+| [Express](express/README.md) | [`express/server.mjs`](express/server.mjs) | `GET /placa/ABC1D23` |
+| [PHP](php/README.md) (cURL, sem Composer) | [`php/placa.php`](php/placa.php) | `consultar_placa('ABC1D23')` |
+| Node.js | [`node/placa.mjs`](node/placa.mjs) | `await consultarPlaca('ABC1D23')` |
+| Python | [`python/placa.py`](python/placa.py) | `consultar_placa('ABC1D23')` |
+
+Todos fazem a mesma chamada:
+
+```bash
+curl -X POST https://api.simplesapi.com.br/v1/vehicle/plate \
+  -H "Authorization: Bearer $SIMPLES_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"plate": "ABC1D23"}'
+```
+
+A placa pode vir no padrão Mercosul (`ABC1D23`) ou no formato antigo (`ABC-1234`). A resposta traz `plate`, `vehicle_info`, `fipe` e `battery`; os dois últimos podem vir `null`. Os campos estão na [documentação da API](https://simplesapi.com.br/docs).
+
+### API key
+
+1. Crie uma conta em [simplesapi.com.br/register](https://simplesapi.com.br/register) e confirme o e-mail. A conta nova ganha R$ 5 de crédito, sem cartão, o que dá 50 consultas de teste.
+2. Copie a API key do dashboard para a variável de ambiente `SIMPLES_API_KEY` (modelo em [`.env.example`](.env.example)).
+
+Chame a API no seu servidor, nunca no navegador: lá a API key ficaria visível para quem abrisse a página.
+
+### Node.js e Python direto no terminal
+
+```bash
+export SIMPLES_API_KEY="sua_api_key"
+node --input-type=module -e "import { consultarPlaca } from './node/placa.mjs'; console.log(await consultarPlaca('ABC-1D23'))"
+pip install -r python/requirements.txt
+cd python && python -c "from placa import consultar_placa; print(consultar_placa('ABC-1D23'))"
+```
+
+As duas funções devolvem os dados do veículo, ou `null`/`None` quando a placa não tem dados.
 
 ## Tabela FIPE pela placa
 
@@ -60,10 +100,11 @@ O preço FIPE é uma média de referência, não o preço de venda de um carro e
 
 ```bash
 pip install -r python/requirements.txt
-node --test tests/fipe.test.mjs
+npm ci --prefix express
+node --test tests/fipe.test.mjs tests/placa.test.mjs
 ```
 
-Os testes rodam os dois exemplos contra um servidor local que imita a API, sem gastar saldo: versão exata e provável, placa sem FIPE, placa sem dados, saldo insuficiente, chave ausente e respostas que não são JSON. Para usar outro Python, defina `PYTHON=/caminho/do/python`.
+Os testes rodam todos os exemplos contra um servidor local que imita a API, sem gastar saldo: veículo encontrado, placa no formato antigo, placa inválida, placa sem dados, saldo insuficiente, chave ausente e respostas que não são JSON. Precisam de Node.js 22.18 ou mais novo, Python com httpx e PHP com cURL. Para usar outros interpretadores, defina `PYTHON=/caminho/do/python` e `PHP=/caminho/do/php`.
 
 ## Licença
 
